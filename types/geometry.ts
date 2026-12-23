@@ -23,6 +23,19 @@ export interface ActionPoint {
 }
 
 /**
+ * A splan constant is used to define path following values to use (ex. max speed)
+ */
+export interface SplanConstant {
+  name: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  default: number;
+  unit?: string;
+}
+
+/**
  * A splan represents a collection of waypoints and action points that will be turned into connected spline segments.
  */
 export interface Splan {
@@ -30,4 +43,5 @@ export interface Splan {
     name: string;
     pathPoints: WayPoint[];
     actionPoints: ActionPoint[];
+    constants: SplanConstant[];
 }

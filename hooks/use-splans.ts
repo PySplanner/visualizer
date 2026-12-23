@@ -1,21 +1,53 @@
 import { useState } from "react"
 import { toast } from "sonner"
-import type { ActionPoint, WayPoint, Splan } from "@/types/geometry"
+import type { ActionPoint, WayPoint, Splan, SplanConstant } from "@/types/geometry"
 
 const MAX_SPLANS = 20
 
 function createSplan(index: number): Splan {
     return {
-        id: Date.now().toString(),
+        id: "0",
         name: `Splan ${index + 1}`,
         pathPoints: [],
         actionPoints: [],
+        constants: [
+          {
+            name: "Max Speed", value: 40, min: 15, max: 100, step: 1, default: 40, unit: "cm/s"
+          },
+          {
+            name: "Min Speed", value: 10, min: 5, max: 50, step: 1, default: 15, unit: "cm/s"
+          },
+          {
+            name: "Base speed (β)", value: 0.8, min: 0.1, max: 2, step: 0.1, default: 0.8
+          },
+          {
+            name: "Max acceleration", value: 100, min: 10, max: 500, step: 10, default: 100, unit: "cm/s²"
+          },
+          {
+            name: "Min lookahead", value: 8, min: 1, max: 50, step: 1, default: 8, unit: "cm"
+          },
+          {
+            name: "Max lookahead", value: 25, min: 10, max: 100, step: 1, default: 25, unit: "cm"
+          },
+          {
+            name: "Gentle radius", value: 60, min: 10, max: 200, step: 1, default: 60, unit: "cm"
+          },
+          {
+            name: "Tight radius", value: 10, min: 5, max: 100, step: 1, default: 10, unit: "cm"
+          },
+          {
+            name: "Newton iterations", value: 3, min: 1, max: 20, step: 1, default: 3
+          },
+          {
+            name: "Odometry rate", value: 100, min: 10, max: 1000, step: 10, default: 100, unit: "Hz"
+          },
+        ],
     }
 }
 
 export function useSplans() {
     const [splans, setSplans] = useState<Splan[]>([
-        { id: "0", name: "Splan 1", pathPoints: [], actionPoints: [] },
+        createSplan(0)
     ])
     const [selectedSplanId, setSelectedSplanId] = useState("0")
 
@@ -35,6 +67,11 @@ export function useSplans() {
     const setActionPoints = (actionPoints: ActionPoint[]) => {
         if (selectedSplanId === "-1") return
         updateSelectedSplan((splan) => ({ ...splan, actionPoints }))
+    }
+
+    const setConstants = (constants: SplanConstant[]) => {
+        if (selectedSplanId === "-1") return
+        updateSelectedSplan((splan) => ({ ...splan, constants }))
     }
 
     const deleteSplan = (splanId: string) => {
@@ -72,6 +109,7 @@ export function useSplans() {
         setSelectedSplanId,
         setPathPoints,
         setActionPoints,
+        setConstants,
         addSplan,
         deleteSplan,
     }

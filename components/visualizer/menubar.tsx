@@ -100,11 +100,7 @@ export function Menubar(
     return (
         <div className="relative flex min-w-0 items-center gap-2 border-b px-2 py-3" ref={wrapRef}>
             <div className="flex shrink-0 items-center gap-2">
-                <div onClick={() => window.location.assign("/")} className="flex cursor-pointer items-center gap-2">
-                    <img src="/logo.svg" alt="PySplanner Logo" width={40} height={40} className="rounded-md" />
-                    <span className="text-lg font-bold text-primary">PySplanner</span>
-                </div>
-                <Separator orientation="vertical" className="flex h-10 w-px mx-2" />
+                <img src="/logo.svg" alt="PySplanner Logo" width={40} height={40} onClick={() => window.location.assign("/")} className="cursor-pointer rounded-md mr-2" />
                 <ToggleGroup type="single" variant="outline" spacing={2} value={mode} onValueChange={(value) => onModeChange(value as Mode)}>
                     <MenubarToggleItem value="move"><MoveIcon {...ICON_PROPS} /></MenubarToggleItem>
                     <MenubarToggleItem value="path-point"><SplinePointerIcon {...ICON_PROPS} /></MenubarToggleItem>

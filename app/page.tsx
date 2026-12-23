@@ -22,6 +22,7 @@ export default function Visualizer() {
         setSelectedSplanId,
         setPathPoints,
         setActionPoints,
+        setConstants,
         addSplan,
         deleteSplan,
     } = useSplans()
@@ -51,6 +52,7 @@ export default function Visualizer() {
                         selectedActionPointId={selectedActionId}
                         setPathPoints={setPathPoints}
                         setActionPoints={setActionPoints}
+                        setConstants={setConstants}
                         onSelectPoint={setSelectedPointId}
                         onSelectAction={setSelectedActionId}
                         onHoverPoint={setHoveredPointId}

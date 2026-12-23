@@ -4,7 +4,8 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { CodeIcon, WaypointsIcon } from "lucide-react"
 import { PointList } from "./point-list"
-import type { ActionPoint, WayPoint, Splan } from "../../types/geometry"
+import type { ActionPoint, WayPoint, Splan, SplanConstant } from "../../types/geometry"
+import ConstantsEditor from "./constants-editor"
 
 type SplanSidebarProps = {
     selectedSplan?: Splan
@@ -12,6 +13,7 @@ type SplanSidebarProps = {
     selectedActionPointId: string
     setPathPoints: (points: WayPoint[]) => void
     setActionPoints: (points: ActionPoint[]) => void
+    setConstants: (constants: SplanConstant[]) => void
     onSelectPoint: (id: string) => void
     onSelectAction: (id: string) => void
     onHoverPoint: (id: string) => void
@@ -24,6 +26,7 @@ export function SplanSidebar({
     selectedActionPointId,
     setPathPoints,
     setActionPoints,
+    setConstants,
     onSelectPoint,
     onSelectAction,
     onHoverPoint,
@@ -66,6 +69,15 @@ export function SplanSidebar({
                                 onHover={onHoverAction}
                             />
                         </AccordionContent>
+                    </AccordionItem>
+                    <AccordionItem value="constants">
+                      <AccordionTrigger>Constants</AccordionTrigger>
+                      <AccordionContent>
+                        <ConstantsEditor 
+                          constants={selectedSplan?.constants ?? []}
+                          setConstants={setConstants}
+                        />
+                      </AccordionContent>
                     </AccordionItem>
                 </Accordion>
             </TabsContent>
