@@ -1,4 +1,5 @@
 import { Instrument_Sans } from 'next/font/google';
+import type { Metadata } from 'next'
 import { ThemeProvider } from "next-themes"
 import { SettingsProvider } from '@/hooks/use-settings';
 import { Toaster } from "@/components/ui/sonner"
@@ -9,6 +10,13 @@ const instrumentSans = Instrument_Sans({
     subsets: ['latin'],
     variable: '--font-instrument-sans',
 });
+
+export const metadata: Metadata = {
+  title: 'PySplanner - Visualizer',
+  description: 'Web interface for creating splans and running them on robots',
+  // Credit to https://github.com/career-ops-hq/career-ops/pull/9668 for the dark reader fix
+  other: { "darkreader-lock": "1" }
+}
 
 export default function RootLayout({children}: Readonly<{children: React.ReactNode}>) {
   return (
