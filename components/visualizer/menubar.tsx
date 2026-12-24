@@ -9,6 +9,7 @@ import { ChevronLeftIcon, ChevronRightIcon, GripVerticalIcon, PlusIcon, XIcon, S
 import { ReactSortable } from "react-sortablejs"
 import { cn } from "@/lib/utils"
 import type { Splan } from "@/types/geometry"
+import { SettingsDialog } from "@/components/visualizer/settings-dialog"
 
 const ICON_PROPS = { size: 18, strokeWidth: 2 }
 
@@ -127,7 +128,16 @@ export function Menubar(
 
             <MenubarButton onClick={createSplan} className="bg-primary hover:bg-primary/80"><PlusIcon {...ICON_PROPS} /></MenubarButton>
             <Separator orientation="vertical" className="flex h-10 w-px mx-2" />
-            <MenubarButton><SettingsIcon {...ICON_PROPS} /></MenubarButton>
+            <SettingsDialog
+                trigger={
+                    <Button
+                        aria-label="Settings"
+                        className="flex size-9 items-center justify-center rounded-lg border border-border bg-card text-foreground hover:border-primary hover:bg-card/80"
+                    >
+                        <SettingsIcon {...ICON_PROPS} />
+                    </Button>
+                }
+            />
         </div>
     )
 }

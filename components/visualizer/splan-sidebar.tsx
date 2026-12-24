@@ -6,6 +6,7 @@ import { CodeIcon, WaypointsIcon } from "lucide-react"
 import { PointList } from "./point-list"
 import type { ActionPoint, WayPoint, Splan, SplanConstant } from "../../types/geometry"
 import ConstantsEditor from "./constants-editor"
+import { useSettings } from "@/hooks/use-settings"
 
 type SplanSidebarProps = {
     selectedSplan?: Splan
@@ -32,6 +33,8 @@ export function SplanSidebar({
     onHoverPoint,
     onHoverAction,
 }: SplanSidebarProps) {
+    const { settings } = useSettings()
+
     return (
         <Tabs defaultValue="points">
             <TabsList variant="line" className="w-full">
@@ -49,6 +52,7 @@ export function SplanSidebar({
                                 kind="path"
                                 selectedId={selectedPathPointId}
                                 hoveredId={selectedActionPointId}
+                                unit={settings.unit}
                                 setItems={setPathPoints}
                                 onSelect={onSelectPoint}
                                 onHover={onHoverPoint}
@@ -64,6 +68,7 @@ export function SplanSidebar({
                                 kind="action"
                                 selectedId={selectedActionPointId}
                                 hoveredId={selectedActionPointId}
+                                unit={settings.unit}
                                 setItems={setActionPoints}
                                 onSelect={onSelectAction}
                                 onHover={onHoverAction}
@@ -75,6 +80,7 @@ export function SplanSidebar({
                       <AccordionContent>
                         <ConstantsEditor 
                           constants={selectedSplan?.constants ?? []}
+                          unit={settings.unit}
                           setConstants={setConstants}
                         />
                       </AccordionContent>

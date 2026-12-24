@@ -31,7 +31,7 @@ export function FieldView(
     { pathPoints, actionPoints, selectedPointId, selectedActionId, hoveredPointId, hoveredActionId, 
         setPathPoints, setActionPoints, onSelectPoint, onSelectAction, onHoverPoint, onHoverAction }: FieldViewProps
 ) {
-    const { settings } = useSettings()
+    const { settings, fieldImageSrc } = useSettings()
     const {
         zoom,
         pan,
@@ -107,8 +107,8 @@ export function FieldView(
         }
 
         return {
-            x: ((event.clientX - rect.left) / rect.width) * settings.fieldWidthInches,
-            y: ((event.clientY - rect.top) / rect.height) * settings.fieldLengthInches,
+            x: ((event.clientX - rect.left) / rect.width) * settings.fieldWidthCm,
+            y: ((event.clientY - rect.top) / rect.height) * settings.fieldLengthCm,
         }
     }
 
@@ -142,8 +142,8 @@ export function FieldView(
     const pointStyle = (point: { x: number; y: number }) => {
         if (!imageRect) return undefined
         return {
-            left: imageRect.left + (point.x / settings.fieldWidthInches) * imageRect.width,
-            top: imageRect.top + (point.y / settings.fieldLengthInches) * imageRect.height,
+            left: imageRect.left + (point.x / settings.fieldWidthCm) * imageRect.width,
+            top: imageRect.top + (point.y / settings.fieldLengthCm) * imageRect.height,
         }
     }
 
@@ -167,7 +167,7 @@ export function FieldView(
             <img
                 ref={imageRef}
                 onLoad={updateImageRect}
-                src={`/fields/${settings.fieldImage}.png`}
+                src={fieldImageSrc}
                 alt="FLL Mat"
                 style={{
                     transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,

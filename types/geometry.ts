@@ -6,6 +6,7 @@
 export interface WayPoint {
     id: string;
     name: string;
+    /** Coordinates and tangent magnitude are stored in centimeters. */
     x: number;
     y: number;
     theta: number;

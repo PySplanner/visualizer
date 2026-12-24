@@ -4,6 +4,7 @@ import { ArrowRightIcon, GripVerticalIcon } from "lucide-react"
 import { ReactSortable } from "react-sortablejs"
 import { Button } from "@/components/ui/button"
 import type { ActionPoint, WayPoint } from "../../types/geometry"
+import { fromCm, type DistUnit } from "@/types/units"
 
 type PointListProps<T extends WayPoint | ActionPoint> = {
     id: string
@@ -11,13 +12,14 @@ type PointListProps<T extends WayPoint | ActionPoint> = {
     kind: "path" | "action"
     selectedId: string
     hoveredId: string
+    unit: DistUnit
     setItems: (items: T[]) => void
     onSelect: (id: string) => void
     onHover: (id: string) => void
 }
 
 export function PointList<T extends WayPoint | ActionPoint>({
-    id, items, kind, selectedId, hoveredId, setItems, onSelect, onHover
+    id, items, kind, selectedId, hoveredId, unit, setItems, onSelect, onHover
 }: PointListProps<T>) {
     return (
         <ReactSortable tag="ul" id={id} list={items} setList={setItems} animation={200} handle=".handle">
@@ -35,7 +37,7 @@ export function PointList<T extends WayPoint | ActionPoint>({
                         <span>{point.name}</span>
                         {kind === "path" ? (
                             <span className="ml-1 text-muted-foreground">
-                                ({(point as WayPoint).x}, {(point as WayPoint).y}, {(point as WayPoint).theta}) {hoveredId}
+                                ({fromCm((point as WayPoint).x, unit).toFixed(2)}, {fromCm((point as WayPoint).y, unit).toFixed(2)}, {(point as WayPoint).theta}) {unit}
                             </span>
                         ) : (
                             <span className="ml-1 text-muted-foreground">{(point as ActionPoint).t}</span>

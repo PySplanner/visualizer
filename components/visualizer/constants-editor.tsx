@@ -2,21 +2,30 @@ import type { SplanConstant } from "@/types/geometry"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Button } from "@/components/ui/button";
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/components/ui/input-group";
+import { convertCmToUnitLabel, fromCm, toCm, type DistUnit } from "@/types/units"
 
 type ConstantsEditorProps = {
   constants: SplanConstant[];
+  unit: DistUnit;
   setConstants: (constants: SplanConstant[]) => void
 };
 
 export default function ConstantsEditor({
   constants,
+  unit,
   setConstants,
 }: ConstantsEditorProps) {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>, index: number) => {
-    const digitsOnly = e.target.value.replace(/\D/g, "")
-    const newValue = digitsOnly === "" ? 0 : parseFloat(digitsOnly)
+    const displayValue = e.target.value === "" ? 0 : Number(e.target.value)
+    if (!Number.isFinite(displayValue)) return
     const updatedConstants = [...constants]
-    updatedConstants[index].value = newValue
+    const constant = updatedConstants[index]
+    updatedConstants[index] = {
+      ...constant,
+      value: constant.unit?.startsWith("cm")
+        ? toCm(displayValue, unit)
+        : displayValue,
+    }
     setConstants(updatedConstants)
   }
 
@@ -29,15 +38,24 @@ export default function ConstantsEditor({
             <InputGroup>
               <InputGroupInput
                 id={constant.name}
-                type="text"
-                inputMode="numeric"
-                pattern="[0-9]*"
-                placeholder={constant.default.toString()}
+                type="number"
+                inputMode="decimal"
+                step={constant.unit?.startsWith("cm")
+                  ? fromCm(constant.step, unit)
+                  : constant.step}
+                placeholder={(constant.unit?.startsWith("cm")
+                  ? fromCm(constant.default, unit)
+                  : constant.default
+                ).toString()}
                 onChange={(e) => handleChange(e, index)}
-                value={constant.value}
+                value={constant.unit?.startsWith("cm")
+                  ? Number(fromCm(constant.value, unit).toFixed(2))
+                  : constant.value}
               />
               <InputGroupAddon align="inline-end">
-                <InputGroupText>{constant.unit}</InputGroupText>
+                <InputGroupText>
+                  {constant.unit ? convertCmToUnitLabel(constant.unit, unit) : ""}
+                </InputGroupText>
               </InputGroupAddon>
             </InputGroup>
           </Field>

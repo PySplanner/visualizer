@@ -1,16 +1,20 @@
-// types/settings.ts
-export type FieldImage = 'bioglow-founders-wireframe';
+import type { DistUnit } from "@/types/units"
+
+export type FieldImage = "bioglow-founders-wireframe" | "custom"
 
 export interface UserSettings {
   fieldImage: FieldImage;
-  fieldWidthInches: number;
-  fieldLengthInches: number;
+  fieldWidthCm: number;
+  fieldLengthCm: number;
+  unit: DistUnit;
 }
 
 export const DEFAULT_SETTINGS: UserSettings = {
-  fieldImage: 'bioglow-founders-wireframe',
-  fieldWidthInches: 45,
-  fieldLengthInches: 93,
+  fieldImage: "bioglow-founders-wireframe",
+  fieldWidthCm: 114.3,
+  fieldLengthCm: 236.22,
+  unit: "cm",
 };
 
-export const SETTINGS_COOKIE_NAME = 'pysplanner-user-settings';
+export const SETTINGS_COOKIE_NAME = "pysplanner-user-settings";
+export const CUSTOM_FIELD_IMAGE_STORAGE_KEY = "pysplanner-user-field-image"
