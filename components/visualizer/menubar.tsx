@@ -9,15 +9,12 @@ import { ChevronLeftIcon, ChevronRightIcon, GripVerticalIcon, PlusIcon, XIcon, S
 import { ReactSortable } from "react-sortablejs"
 import { cn } from "@/lib/utils"
 import type { Splan } from "@/types/geometry"
-import { Mode } from "@/app/page"
 
 const ICON_PROPS = { size: 18, strokeWidth: 2 }
 
 type MenubarProps = {
     splans: Splan[]
     selectedSplanId: string
-    mode: Mode
-    onModeChange: (mode: Mode) => void
     onSplanSelect: (id: string) => void
     onSplanReorder: (splans: Splan[]) => void
     onSplanDelete: (id: string) => void
@@ -25,7 +22,7 @@ type MenubarProps = {
 }
 
 export function Menubar(
-    { splans, selectedSplanId, mode, onModeChange, onSplanSelect, onSplanReorder, onSplanDelete, onSplanCreate }: MenubarProps
+    { splans, selectedSplanId, onSplanSelect, onSplanReorder, onSplanDelete, onSplanCreate }: MenubarProps
 ) {
     const wrapRef = useRef<HTMLDivElement>(null)
     const trackRef = useRef<HTMLDivElement>(null)
@@ -90,7 +87,7 @@ export function Menubar(
     function MenubarToggleItem({ className, value, ...props }: MenubarToggleItemProps) {
         return (
             <ToggleGroupItem
-                className={cn(value == mode ? "border-primary" : "", className)}
+                className={cn("", className)}
                 value={value}
                 {...props}
             />
@@ -101,11 +98,6 @@ export function Menubar(
         <div className="relative flex min-w-0 items-center gap-2 border-b px-2 py-3" ref={wrapRef}>
             <div className="flex shrink-0 items-center gap-2">
                 <img src="/logo.svg" alt="PySplanner Logo" width={40} height={40} onClick={() => window.location.assign("/")} className="cursor-pointer rounded-md mr-2" />
-                <ToggleGroup type="single" variant="outline" spacing={2} value={mode} onValueChange={(value) => onModeChange(value as Mode)}>
-                    <MenubarToggleItem value="move"><MoveIcon {...ICON_PROPS} /></MenubarToggleItem>
-                    <MenubarToggleItem value="path-point"><SplinePointerIcon {...ICON_PROPS} /></MenubarToggleItem>
-                    <MenubarToggleItem value="action-point"><RobotArm {...ICON_PROPS} /></MenubarToggleItem>
-                </ToggleGroup>
                 <Separator orientation="vertical" className="flex h-10 w-px mx-2" />
             </div>
 

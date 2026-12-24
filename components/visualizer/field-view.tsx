@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { useField } from "@/hooks/use-field"
 import { useSettings } from "@/hooks/use-settings"
 import type { WayPoint, ActionPoint } from "@/types/geometry"
-import { Mode } from "@/app/page"
 
 type ImageRect = {
     left: number
@@ -20,7 +19,6 @@ type FieldViewProps = {
     selectedActionId: string
     hoveredPointId: string
     hoveredActionId: string
-    mode: Mode
     setPathPoints: (points: WayPoint[]) => void
     setActionPoints: (points: ActionPoint[]) => void
     onSelectPoint: (id: string) => void
@@ -30,7 +28,7 @@ type FieldViewProps = {
 }
 
 export function FieldView(
-    { pathPoints, actionPoints, selectedPointId, selectedActionId, hoveredPointId, hoveredActionId, mode, 
+    { pathPoints, actionPoints, selectedPointId, selectedActionId, hoveredPointId, hoveredActionId, 
         setPathPoints, setActionPoints, onSelectPoint, onSelectAction, onHoverPoint, onHoverAction }: FieldViewProps
 ) {
     const { settings } = useSettings()
@@ -49,7 +47,6 @@ export function FieldView(
     const pointerStartRef = useRef<{ x: number; y: number } | null>(null)
     const didDragRef = useRef(false)
     const [imageRect, setImageRect] = useState<ImageRect | null>(null)
-    const [previewPoint, setPreviewPoint] = useState<{ x: number; y: number } | null>(null)
 
     const updateImageRect = useCallback(() => {
         const image = imageRef.current
@@ -122,17 +119,16 @@ export function FieldView(
             const movedY = event.clientY - pointerStartRef.current.y
             if (Math.hypot(movedX, movedY) > 3) didDragRef.current = true
         }
-        if (mode === "path-point") setPreviewPoint(getPointFromEvent(event))
     }
 
     const handlePointClick = (event: React.MouseEvent<HTMLDivElement>) => {
-        if (mode !== "path-point" || didDragRef.current) return
+        if (didDragRef.current) return
         const point = getPointFromEvent(event)
         if (point) {
             setPathPoints([
                 ...pathPoints,
                 {
-                    id: crypto.randomUUID(),
+                    id: `${Date.now()}`,
                     name: `Point ${pathPoints.length + 1}`,
                     x: Number(point.x.toFixed(2)),
                     y: Number(point.y.toFixed(2)),
@@ -141,7 +137,6 @@ export function FieldView(
                 },
             ])
         }
-        setPreviewPoint(null)
     }
 
     const pointStyle = (point: { x: number; y: number }) => {
@@ -165,9 +160,8 @@ export function FieldView(
             onMouseUp={stopDragging}
             onMouseLeave={() => {
                 stopDragging()
-                setPreviewPoint(null)
             }}
-            onClick={handlePointClick}
+            onDoubleClick={handlePointClick}
             className={`flex flex-1 items-center justify-center overflow-hidden relative select-none ${isDragging ? "cursor-grabbing" : "cursor-grab"}`}
         >
             <img
@@ -195,12 +189,6 @@ export function FieldView(
                     }}
                 />
             ))}
-            {mode === "path-point" && previewPoint && (
-                <span
-                    className="pointer-events-none absolute z-20 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-secondary/60"
-                    style={pointStyle(previewPoint)}
-                />
-            )}
             {(zoom !== 1 || pan.x !== 0 || pan.y !== 0) && (
                 <button
                     onClick={resetView}
