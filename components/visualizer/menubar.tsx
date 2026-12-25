@@ -3,8 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import { ChevronLeftIcon, ChevronRightIcon, GripVerticalIcon, PlusIcon, XIcon, SplinePointerIcon, RobotArm, MoveIcon,
+import { ChevronLeftIcon, ChevronRightIcon, GripVerticalIcon, PlusIcon, XIcon,
     SettingsIcon } from "lucide-react"
 import { ReactSortable } from "react-sortablejs"
 import { cn } from "@/lib/utils"
@@ -20,6 +19,12 @@ type MenubarProps = {
     onSplanReorder: (splans: Splan[]) => void
     onSplanDelete: (id: string) => void
     onSplanCreate: () => Splan | null
+}
+
+function MenubarSeparator(props: React.ComponentProps<typeof Separator>) {
+  return (
+    <Separator orientation="vertical" className="flex h-10 w-px mx-2" {...props} />
+  )
 }
 
 export function Menubar(
@@ -84,27 +89,15 @@ export function Menubar(
         )
     }
 
-    type MenubarToggleItemProps = React.ComponentProps<typeof ToggleGroupItem>
-    function MenubarToggleItem({ className, value, ...props }: MenubarToggleItemProps) {
-        return (
-            <ToggleGroupItem
-                className={cn("", className)}
-                value={value}
-                {...props}
-            />
-        )
-    }
-
     return (
         <div className="relative flex min-w-0 items-center gap-2 border-b px-2 py-3" ref={wrapRef}>
             <div className="flex shrink-0 items-center gap-2">
                 <img src="/logo.svg" alt="PySplanner Logo" width={40} height={40} onClick={() => window.location.assign("/")} className="cursor-pointer rounded-md mr-2" />
-                <Separator orientation="vertical" className="flex h-10 w-px mx-2" />
             </div>
 
             <div className="relative min-w-0 flex-1">
                 <div className={`pointer-events-none absolute bottom-0 left-0 top-0 z-10 w-14 bg-linear-to-r from-background to-transparent transition-opacity duration-200 ${showLeft ? "opacity-100" : "opacity-0"}`}></div>
-                <MenubarButton onClick={() => trackRef.current?.scrollBy({ left: -160, behavior: "smooth" })} className={`absolute left-0.5 top-1/2 z-20 -translate-y-1/2 active:-translate-y-1/2 bg-transparent text-primary hover:border-transparent hover:bg-transparent hover:cursor-pointer ${showLeft ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"}`}>
+                <MenubarButton onClick={() => trackRef.current?.scrollBy({ left: -160, behavior: "smooth" })} className={`absolute left-0.5 top-1/2 z-20 -translate-y-1/2 active:-translate-y-1/2 bg-transparent text-primary border-transparent hover:cursor-pointer ${showLeft ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"}`}>
                     <ChevronLeftIcon />
                 </MenubarButton>
 
@@ -121,13 +114,13 @@ export function Menubar(
                 </div>
 
                 <div className={`pointer-events-none absolute bottom-0 right-0 top-0 z-10 w-14 bg-linear-to-l from-background to-transparent transition-opacity duration-200 ${showRight ? "opacity-100" : "opacity-0"}`}></div>
-                <MenubarButton onClick={() => trackRef.current?.scrollBy({ left: 160, behavior: "smooth" })} className={`absolute right-0.5 top-1/2 z-20 -translate-y-1/2 active:-translate-y-1/2 hover:border-transparent bg-transparent text-primary hover:bg-transparent hover:cursor-pointer ${showRight ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"}`}>
+                <MenubarButton onClick={() => trackRef.current?.scrollBy({ left: 160, behavior: "smooth" })} className={`absolute right-0.5 top-1/2 z-20 -translate-y-1/2 active:-translate-y-1/2 border-transparent bg-transparent text-primary hover:cursor-pointer ${showRight ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"}`}>
                     <ChevronRightIcon />
                 </MenubarButton>
             </div>
 
             <MenubarButton onClick={createSplan} className="bg-primary hover:bg-primary/80"><PlusIcon {...ICON_PROPS} /></MenubarButton>
-            <Separator orientation="vertical" className="flex h-10 w-px mx-2" />
+            <MenubarSeparator />
             <SettingsDialog
                 trigger={
                     <Button

@@ -4,9 +4,9 @@ import type { ActionPoint, WayPoint, Splan, SplanConstant } from "@/types/geomet
 
 const MAX_SPLANS = 20
 
-function createSplan(index: number): Splan {
+function createSplan(index: number, id: string): Splan {
     return {
-        id: "0",
+        id,
         name: `Splan ${index + 1}`,
         pathPoints: [],
         actionPoints: [],
@@ -47,9 +47,9 @@ function createSplan(index: number): Splan {
 
 export function useSplans() {
     const [splans, setSplans] = useState<Splan[]>([
-        createSplan(0)
+        createSplan(0, "0")
     ])
-    const [selectedSplanId, setSelectedSplanId] = useState("0")
+    const [selectedSplanId, setSelectedSplanId] = useState(splans[0].id)
 
     const selectedSplan = splans.find((splan) => splan.id === selectedSplanId)
 
@@ -95,7 +95,7 @@ export function useSplans() {
             return null
         }
 
-        const newSplan = createSplan(splans.length)
+        const newSplan = createSplan(splans.length, crypto.randomUUID())
         setSplans((currentSplans) => [...currentSplans, newSplan])
         setSelectedSplanId(newSplan.id)
         return newSplan
