@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { ThemeProvider } from "next-themes"
 import { SettingsProvider } from '@/hooks/use-settings';
 import { Toaster } from "@/components/ui/sonner"
-import ScreenTooSmall from "@/components/visualizer/screen-too-small"
+import ScreenTooSmall from "@/app/screen-too-small"
 import "./globals.css"
 
 const instrumentSans = Instrument_Sans({

@@ -6,6 +6,7 @@ import { useSplans } from "@/hooks/use-splans"
 import { FieldView } from "@/components/visualizer/field-view"
 import { SplanSidebar } from "@/components/visualizer/splan-sidebar"
 import { Menubar } from "@/components/visualizer/menubar"
+import SimulatorController from "@/components/visualizer/simulator-controller"
 
 export default function Visualizer() {
     const {
@@ -51,7 +52,7 @@ export default function Visualizer() {
                     />
                 </ResizablePanel>
                 <ResizableHandle withHandle />
-                <ResizablePanel className="flex overflow-hidden">
+                <ResizablePanel className="flex flex-col overflow-hidden">
                     <FieldView
                         pathPoints={selectedSplan?.pathPoints || []}
                         actionPoints={selectedSplan?.actionPoints || []}
@@ -66,6 +67,7 @@ export default function Visualizer() {
                         onHoverPoint={setHoveredPointId}
                         onHoverAction={setHoveredActionId}
                     />
+                    <SimulatorController />
                 </ResizablePanel>
             </ResizablePanelGroup>
         </div>
