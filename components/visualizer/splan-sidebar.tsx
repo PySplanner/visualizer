@@ -38,7 +38,7 @@ export function SplanSidebar({
     return (
         <Tabs defaultValue="points">
             <TabsList variant="line" className="w-full">
-                <TabsTrigger value="points"><WaypointsIcon /> Splan Info</TabsTrigger>
+                <TabsTrigger value="points"><WaypointsIcon /> Splan</TabsTrigger>
                 <TabsTrigger value="code"><CodeIcon /> Code</TabsTrigger>
             </TabsList>
             <TabsContent value="points">

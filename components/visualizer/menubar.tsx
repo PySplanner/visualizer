@@ -3,8 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
-import { ChevronLeftIcon, ChevronRightIcon, GripVerticalIcon, PlusIcon, XIcon,
-    SettingsIcon } from "lucide-react"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, 
+  DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon, GripVerticalIcon, 
+  PlusIcon, XIcon, SettingsIcon, DownloadIcon, UploadIcon,
+  CirclePlusIcon, Undo2Icon, Redo2Icon } from "lucide-react"
 import { ReactSortable } from "react-sortablejs"
 import { cn } from "@/lib/utils"
 import type { Splan } from "@/types/geometry"
@@ -34,6 +37,7 @@ export function Menubar(
     const trackRef = useRef<HTMLDivElement>(null)
     const [showLeft, setShowLeft] = useState(false)
     const [showRight, setShowRight] = useState(false)
+    const [settingsOpen, setSettingsOpen] = useState(false)
 
     const updateArrows = useCallback(() => {
         if (!trackRef.current) return
@@ -89,11 +93,60 @@ export function Menubar(
         )
     }
 
+    function MenubarDropdownTrigger({ text, className, ...props }: MenubarButtonProps & { text: string }) {
+        return (
+            <Button
+                className={cn("flex h-9 items-center justify-center rounded-lg text-foreground", className)}
+                variant="ghost"
+                {...props}
+            >
+                {text}<ChevronDownIcon className="ml-1 h-3.5 w-3.5" />
+            </Button>
+        )
+    }
+
     return (
         <div className="relative flex min-w-0 items-center gap-2 border-b px-2 py-3" ref={wrapRef}>
             <div className="flex shrink-0 items-center gap-2">
                 <img src="/logo.svg" alt="PySplanner Logo" width={40} height={40} onClick={() => window.location.assign("/")} className="cursor-pointer rounded-md mr-2" />
             </div>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <MenubarDropdownTrigger text="File" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="min-w-36">
+                <DropdownMenuItem>
+                  <CirclePlusIcon />New Project
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <UploadIcon />Import
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <DownloadIcon />Export
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => setSettingsOpen(true)}>
+                  <SettingsIcon />Options
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <MenubarDropdownTrigger text="Edit" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="min-w-36">
+                <DropdownMenuItem>
+                  <Undo2Icon />Undo
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <Redo2Icon />Redo
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <MenubarSeparator />
 
             <div className="relative min-w-0 flex-1">
                 <div className={`pointer-events-none absolute bottom-0 left-0 top-0 z-10 w-14 bg-linear-to-r from-background to-transparent transition-opacity duration-200 ${showLeft ? "opacity-100" : "opacity-0"}`}></div>
@@ -118,10 +171,13 @@ export function Menubar(
                     <ChevronRightIcon />
                 </MenubarButton>
             </div>
-
             <MenubarButton onClick={createSplan} className="bg-primary hover:bg-primary/80"><PlusIcon {...ICON_PROPS} /></MenubarButton>
+            
             <MenubarSeparator />
+
             <SettingsDialog
+                open={settingsOpen}
+                onOpenChange={setSettingsOpen}
                 trigger={
                     <Button
                         aria-label="Settings"

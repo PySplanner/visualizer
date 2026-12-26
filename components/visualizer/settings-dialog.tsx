@@ -15,7 +15,15 @@ import { UserSettings } from "@/types/settings"
 
 const SETTINGS_CONTENT_CLASSNAME = "max-w-72 py-4 pr-4"
 
-export function SettingsDialog({ trigger }: { trigger: ReactNode }) {
+interface SettingsDialogProps {
+    trigger: ReactNode
+    open: boolean
+    onOpenChange: (open: boolean) => void
+}
+
+export function SettingsDialog({
+    trigger, open, onOpenChange 
+}: SettingsDialogProps) {
     const { settings, updateSetting, setCustomFieldImage, resetFieldImage } = useSettings()
     const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -65,7 +73,7 @@ export function SettingsDialog({ trigger }: { trigger: ReactNode }) {
     const fieldLength = fromCm(settings.fieldLengthCm, settings.unit)
 
     return (
-        <Dialog>
+        <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogTrigger asChild>{trigger}</DialogTrigger>
             <DialogContent className="min-w-1/2 min-h-3/4 grid-rows-[auto_minmax(0,1fr)] px-0 pb-0 gap-0">
                 <DialogHeader>
