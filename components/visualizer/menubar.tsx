@@ -10,12 +10,13 @@ import {
 import {
   ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon, GripVerticalIcon,
   PlusIcon, XIcon, SettingsIcon, DownloadIcon, UploadIcon, BoxesLinkedIcon,
-  CirclePlusIcon, Undo2Icon, Redo2Icon,
+  CirclePlusIcon, Undo2Icon, Redo2Icon, FolderIcon
 } from "lucide-react"
 import { ReactSortable } from "react-sortablejs"
 import { cn } from "@/lib/utils"
 import type { Splan } from "@/types/geometry"
 import { SettingsDialog } from "@/components/visualizer/settings-dialog"
+import { text } from "stream/iter"
 
 const ICON_PROPS = { size: 18, strokeWidth: 2 }
 
@@ -120,7 +121,12 @@ export function Menubar({ splans, selectedSplanId, simulationActive,
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <MenubarDropdownTrigger text="File" />
+          <Button
+            className="flex h-9 items-center justify-center rounded-lg text-foreground"
+            variant="ghost"
+          >
+            <FolderIcon /><ChevronDownIcon className="ml-1 h-3.5 w-3.5" />
+          </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent className="min-w-36">
           <DropdownMenuItem>
