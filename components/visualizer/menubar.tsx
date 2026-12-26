@@ -9,8 +9,8 @@ import {
 } from "@/components/ui/dropdown-menu"
 import {
   ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon, GripVerticalIcon,
-  PlusIcon, XIcon, SettingsIcon, DownloadIcon, UploadIcon,
-  CirclePlusIcon, Undo2Icon, Redo2Icon
+  PlusIcon, XIcon, SettingsIcon, DownloadIcon, UploadIcon, BoxesLinkedIcon,
+  CirclePlusIcon, Undo2Icon, Redo2Icon,
 } from "lucide-react"
 import { ReactSortable } from "react-sortablejs"
 import { cn } from "@/lib/utils"
@@ -29,7 +29,7 @@ type MenubarButtonProps = React.ComponentProps<typeof Button>
 export function MenubarButton({ className, ...props }: MenubarButtonProps) {
   return (
     <Button
-      className={cn("flex size-9 items-center justify-center rounded-lg bg-card border border-border text-foreground hover:bg-card/80 hover:border-primary", className)}
+      className={cn("flex size-9 items-center justify-center rounded-lg hover:border-primary", className)}
       {...props}
     />
   )
@@ -50,15 +50,18 @@ function MenubarDropdownTrigger({ text, className, ...props }: MenubarButtonProp
 type MenubarProps = {
   splans: Splan[]
   selectedSplanId: string
+  simulationActive: boolean
   onSplanSelect: (id: string) => void
   onSplanReorder: (splans: Splan[]) => void
   onSplanDelete: (id: string) => void
   onSplanCreate: () => Splan | null
+  setSimulationActive: (active: boolean) => void
 }
 
-export function Menubar({ splans, selectedSplanId, onSplanSelect, 
-  onSplanReorder, onSplanDelete, onSplanCreate }: MenubarProps
-) {
+export function Menubar({ splans, selectedSplanId, simulationActive,
+  onSplanSelect, onSplanReorder, onSplanDelete, onSplanCreate, 
+  setSimulationActive
+}: MenubarProps) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
   const [showLeft, setShowLeft] = useState(false)
@@ -136,19 +139,18 @@ export function Menubar({ splans, selectedSplanId, onSplanSelect,
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <MenubarDropdownTrigger text="Edit" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent className="min-w-36">
-          <DropdownMenuItem>
-            <Undo2Icon />Undo
-          </DropdownMenuItem>
-          <DropdownMenuItem>
-            <Redo2Icon />Redo
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <MenubarButton variant="outline">
+        <Undo2Icon />
+      </MenubarButton>
+      <MenubarButton variant="outline">
+        <Redo2Icon />
+      </MenubarButton>
+
+      <MenubarSeparator />
+
+      <MenubarButton onClick={() => setSimulationActive(!simulationActive)} variant={simulationActive ? "default" : "outline"}>
+        <BoxesLinkedIcon />
+      </MenubarButton>
 
       <MenubarSeparator />
 
@@ -161,7 +163,7 @@ export function Menubar({ splans, selectedSplanId, onSplanSelect,
         <div className="scrollbar-hide flex overflow-x-auto scroll-smooth px-1" ref={trackRef} style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}>
           <ReactSortable tag="div" id="splans-list" list={splans} setList={onSplanReorder} animation={200} handle=".handle" className="flex flex-row items-center gap-2.5">
             {splans.map((splan) => (
-              <div key={splan.id} onClick={() => onSplanSelect(splan.id)} className={`flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm font-medium whitespace-nowrap transition-colors ${selectedSplanId === splan.id ? "border-[#e8c547] text-[#e8c547]" : "border-[#333] bg-[#1c1c1c] text-[#eee]"}`}>
+              <div key={splan.id} onClick={() => onSplanSelect(splan.id)} className={`flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm font-medium whitespace-nowrap transition-colors ${selectedSplanId === splan.id ? "border-primary" : ""}`}>
                 <GripVerticalIcon className="handle h-3.5 w-3.5 cursor-grab text-[#666] active:cursor-grabbing" />
                 <span>{splan.name}</span>
                 <XIcon onClick={(event) => { event.stopPropagation(); onSplanDelete(splan.id) }} className="h-3.5 w-3.5 cursor-pointer text-[#888] transition-colors hover:text-white" />
@@ -175,7 +177,7 @@ export function Menubar({ splans, selectedSplanId, onSplanSelect,
           <ChevronRightIcon />
         </MenubarButton>
       </div>
-      <MenubarButton onClick={createSplan} className="bg-primary hover:bg-primary/80"><PlusIcon {...ICON_PROPS} /></MenubarButton>
+      <MenubarButton onClick={createSplan}><PlusIcon {...ICON_PROPS} /></MenubarButton>
 
       <MenubarSeparator />
 
