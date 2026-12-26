@@ -3,21 +3,21 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuSeparator, DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu"
 import {
-  ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon, GripVerticalIcon,
+  ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon, GripVerticalIcon, BotIcon,
   PlusIcon, XIcon, SettingsIcon, DownloadIcon, UploadIcon, BoxesLinkedIcon,
-  CirclePlusIcon, Undo2Icon, Redo2Icon, FolderIcon
+  CirclePlusIcon, Undo2Icon, Redo2Icon, FolderIcon, SplinePointerIcon, CodeIcon
 } from "lucide-react"
 import { ReactSortable } from "react-sortablejs"
 import { cn } from "@/lib/utils"
 import type { Splan } from "@/types/geometry"
 import { SettingsDialog } from "@/components/visualizer/settings-dialog"
-
-const ICON_PROPS = { size: 18, strokeWidth: 2 }
+import { SidebarMode } from "@/components/visualizer/sidebar"
 
 export function MenubarSeparator(props: React.ComponentProps<typeof Separator>) {
   return (
@@ -29,7 +29,21 @@ type MenubarButtonProps = React.ComponentProps<typeof Button>
 export function MenubarButton({ className, ...props }: MenubarButtonProps) {
   return (
     <Button
-      className={cn("flex size-9 items-center justify-center rounded-lg hover:border-primary", props.variant === "default" ? "text-black" : "", className)}
+      className={cn(
+        "flex size-9 items-center justify-center rounded-lg hover:border-primary",
+        props.variant === "default" ? "text-black" : "", className
+      )}
+      {...props}
+    />
+  )
+}
+
+type MenubarToggleItemProps = React.ComponentProps<typeof ToggleGroupItem>
+function MenubarToggleItem({ className, ...props }: MenubarToggleItemProps
+) {
+  return (
+    <ToggleGroupItem
+      className={cn("bg-card data-[state=on]:bg-primary data-[state=on]:text-black transition-all", className)}
       {...props}
     />
   )
@@ -39,16 +53,18 @@ type MenubarProps = {
   splans: Splan[]
   selectedSplanId: string
   simulationActive: boolean
+  sidebarMode: SidebarMode
   onSplanSelect: (id: string) => void
   onSplanReorder: (splans: Splan[]) => void
   onSplanDelete: (id: string) => void
   onSplanCreate: () => Splan | null
   setSimulationActive: (active: boolean) => void
+  setSidebarMode: (mode: SidebarMode) => void
 }
 
-export function Menubar({ splans, selectedSplanId, simulationActive,
+export function Menubar({ splans, selectedSplanId, simulationActive, sidebarMode,
   onSplanSelect, onSplanReorder, onSplanDelete, onSplanCreate, 
-  setSimulationActive
+  setSimulationActive, setSidebarMode
 }: MenubarProps) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
@@ -138,12 +154,17 @@ export function Menubar({ splans, selectedSplanId, simulationActive,
       <MenubarButton variant="outline">
         <Redo2Icon />
       </MenubarButton>
-
-      <MenubarSeparator />
-
       <MenubarButton onClick={() => setSimulationActive(!simulationActive)} variant={simulationActive ? "default" : "outline"}>
         <BoxesLinkedIcon />
       </MenubarButton>
+
+      <MenubarSeparator />
+      
+      <ToggleGroup type="single" variant="outline" spacing={2} value={sidebarMode} onValueChange={(value) => setSidebarMode(value as SidebarMode)}>
+        <MenubarToggleItem value="splan"><SplinePointerIcon /></MenubarToggleItem>
+        <MenubarToggleItem value="code"><CodeIcon /></MenubarToggleItem>
+        <MenubarToggleItem value="robot"><BotIcon /></MenubarToggleItem>
+      </ToggleGroup>
 
       <MenubarSeparator />
 
@@ -170,7 +191,7 @@ export function Menubar({ splans, selectedSplanId, simulationActive,
           <ChevronRightIcon />
         </MenubarButton>
       </div>
-      <MenubarButton onClick={createSplan}><PlusIcon {...ICON_PROPS} /></MenubarButton>
+      <MenubarButton variant="default" onClick={createSplan}><PlusIcon /></MenubarButton>
 
       <MenubarSeparator />
 
@@ -182,7 +203,7 @@ export function Menubar({ splans, selectedSplanId, simulationActive,
             aria-label="Settings"
             className="flex size-9 items-center justify-center rounded-lg border border-border bg-card text-foreground hover:border-primary hover:bg-card/80"
           >
-            <SettingsIcon {...ICON_PROPS} />
+            <SettingsIcon />
           </Button>
         }
       />

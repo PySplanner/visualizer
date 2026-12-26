@@ -5,7 +5,7 @@ import { useState } from "react"
 import { useSplans } from "@/hooks/use-splans"
 import { useSimulation } from "@/hooks/use-simulation"
 import { FieldView } from "@/components/visualizer/field-view"
-import { SplanSidebar } from "@/components/visualizer/splan-sidebar"
+import { Sidebar, SidebarMode } from "@/components/visualizer/sidebar"
 import { Menubar } from "@/components/visualizer/menubar"
 import SimulatorController from "@/components/visualizer/simulator-controller"
 
@@ -34,6 +34,7 @@ export default function Visualizer() {
         handlePlaybackSpeedChange,
         addToPlaybackPosition
     } = useSimulation();
+    const [sidebarMode, setSidebarMode] = useState<SidebarMode>(SidebarMode.Splan)
     const [selectedPointId, setSelectedPointId] = useState("-1")
     const [selectedActionId, setSelectedActionId] = useState("-1")
     const [hoveredPointId, setHoveredPointId] = useState("-1")
@@ -45,15 +46,18 @@ export default function Visualizer() {
                 splans={splans}
                 selectedSplanId={selectedSplanId}
                 simulationActive={simulationActive}
+                sidebarMode={sidebarMode}
                 onSplanSelect={setSelectedSplanId}
                 onSplanReorder={setSplans}
                 onSplanDelete={deleteSplan}
                 onSplanCreate={addSplan}
                 setSimulationActive={setSimulationActive}
+                setSidebarMode={setSidebarMode}
             />
             <ResizablePanelGroup orientation="horizontal">
                 <ResizablePanel defaultSize="400px" minSize="300px" maxSize="600px" collapsible>
-                    <SplanSidebar
+                    <Sidebar
+                        sidebarMode={sidebarMode}
                         selectedSplan={selectedSplan}
                         selectedPathPointId={selectedPointId}
                         selectedActionPointId={selectedActionId}
