@@ -16,7 +16,6 @@ import { ReactSortable } from "react-sortablejs"
 import { cn } from "@/lib/utils"
 import type { Splan } from "@/types/geometry"
 import { SettingsDialog } from "@/components/visualizer/settings-dialog"
-import { text } from "stream/iter"
 
 const ICON_PROPS = { size: 18, strokeWidth: 2 }
 
@@ -30,21 +29,9 @@ type MenubarButtonProps = React.ComponentProps<typeof Button>
 export function MenubarButton({ className, ...props }: MenubarButtonProps) {
   return (
     <Button
-      className={cn("flex size-9 items-center justify-center rounded-lg hover:border-primary", className)}
+      className={cn("flex size-9 items-center justify-center rounded-lg hover:border-primary", props.variant === "default" ? "text-black" : "", className)}
       {...props}
     />
-  )
-}
-
-function MenubarDropdownTrigger({ text, className, ...props }: MenubarButtonProps & { text: string }) {
-  return (
-    <Button
-      className={cn("flex h-9 items-center justify-center rounded-lg text-foreground", className)}
-      variant="ghost"
-      {...props}
-    >
-      {text}<ChevronDownIcon className="ml-1 h-3.5 w-3.5" />
-    </Button>
   )
 }
 
