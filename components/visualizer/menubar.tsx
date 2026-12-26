@@ -161,9 +161,9 @@ export function Menubar({ splans, selectedSplanId, simulationActive, sidebarMode
       <MenubarSeparator />
       
       <ToggleGroup type="single" variant="outline" spacing={2} value={sidebarMode} onValueChange={(value) => setSidebarMode(value as SidebarMode)}>
-        <MenubarToggleItem value="splan"><SplinePointerIcon /></MenubarToggleItem>
-        <MenubarToggleItem value="code"><CodeIcon /></MenubarToggleItem>
-        <MenubarToggleItem value="robot"><BotIcon /></MenubarToggleItem>
+        <MenubarToggleItem value={SidebarMode.Splan}><SplinePointerIcon /></MenubarToggleItem>
+        <MenubarToggleItem value={SidebarMode.Code}><CodeIcon /></MenubarToggleItem>
+        <MenubarToggleItem value={SidebarMode.Robot}><BotIcon /></MenubarToggleItem>
       </ToggleGroup>
 
       <MenubarSeparator />

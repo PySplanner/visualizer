@@ -6,6 +6,6 @@ type CodeSiebarProps = {
 
 export function CodeSidebar({}: CodeSiebarProps) {
   return (
-    <div>Code</div>
+    <div></div>
   )
 }

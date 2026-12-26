@@ -4,6 +4,9 @@ import { SplanSidebar } from "@/components/visualizer/sidebar-modes/splan-sideba
 import { CodeSidebar } from "@/components/visualizer/sidebar-modes/code-sidebar"
 import { RobotSidebar } from "@/components/visualizer/sidebar-modes/robot-sidebar"
 import type { ActionPoint, WayPoint, Splan, SplanConstant } from "../../types/geometry"
+import { Separator } from "@/components/ui/separator"
+import { Button } from "@/components/ui/button"
+import { XIcon } from "lucide-react"
 
 type SidebarProps = {
   sidebarMode: SidebarMode
@@ -20,9 +23,9 @@ type SidebarProps = {
 }
 
 export enum SidebarMode {
-  Splan = "splan",
-  Code = "code",
-  Robot = "robot"
+  Splan = "Splan",
+  Code = "Code",
+  Robot = "Robot"
 }
 
 export function Sidebar({
@@ -39,23 +42,34 @@ export function Sidebar({
   onHoverAction,
 }: SidebarProps) {
   return (
-    sidebarMode === SidebarMode.Splan ? (
-      <SplanSidebar
-        selectedSplan={selectedSplan}
-        selectedPathPointId={selectedPathPointId}
-        selectedActionPointId={selectedActionPointId}
-        setPathPoints={setPathPoints}
-        setActionPoints={setActionPoints}
-        setConstants={setConstants}
-        onSelectPoint={onSelectPoint}
-        onSelectAction={onSelectAction}
-        onHoverPoint={onHoverPoint}
-        onHoverAction={onHoverAction}
-      />
-    ) : sidebarMode === SidebarMode.Code ? (
-      <CodeSidebar />
-    ) : (
-      <RobotSidebar />
-    )
+    <div className="flex flex-col">
+      <div className="flex flex-row">
+        <p className="m-2 text-sm">{sidebarMode}</p>
+        <Button variant="ghost" className="ml-auto rounded-none">
+          <XIcon />
+        </Button>
+      </div>
+      <Separator />
+      {sidebarMode === SidebarMode.Splan &&
+        <SplanSidebar
+          selectedSplan={selectedSplan}
+          selectedPathPointId={selectedPathPointId}
+          selectedActionPointId={selectedActionPointId}
+          setPathPoints={setPathPoints}
+          setActionPoints={setActionPoints}
+          setConstants={setConstants}
+          onSelectPoint={onSelectPoint}
+          onSelectAction={onSelectAction}
+          onHoverPoint={onHoverPoint}
+          onHoverAction={onHoverAction}
+        />
+      }
+      {sidebarMode === SidebarMode.Code &&
+        <CodeSidebar />
+      }
+      {sidebarMode === SidebarMode.Robot &&
+        <RobotSidebar />
+      }
+    </div>
   )
 }
