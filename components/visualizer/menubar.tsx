@@ -213,12 +213,9 @@ export function Menubar({ splans, selectedSplanId, simulationActive, sidebarMode
         open={settingsOpen}
         onOpenChange={setSettingsOpen}
         trigger={
-          <Button
-            aria-label="Settings"
-            className="flex size-9 items-center justify-center rounded-lg border border-border bg-card text-foreground hover:border-primary hover:bg-card/80"
-          >
+          <MenubarButton variant="outline">
             <SettingsIcon />
-          </Button>
+          </MenubarButton>
         }
       />
     </div>
