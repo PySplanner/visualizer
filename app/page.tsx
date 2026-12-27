@@ -55,6 +55,7 @@ export default function Visualizer() {
       sidebarLayoutRef.current = { ...layout }
       panelGroup.setLayout({ ...layout, sidebar: 0 })
       setSidebarOpen(false)
+      setSidebarMode("" as SidebarMode)
     } else if (sidebarLayoutRef.current !== null) {
       panelGroup.setLayout(sidebarLayoutRef.current)
       setSidebarOpen(true)
