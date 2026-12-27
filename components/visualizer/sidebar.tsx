@@ -20,6 +20,7 @@ type SidebarProps = {
   onSelectAction: (id: string) => void
   onHoverPoint: (id: string) => void
   onHoverAction: (id: string) => void
+  toggleSidebar: () => void
 }
 
 export enum SidebarMode {
@@ -40,12 +41,13 @@ export function Sidebar({
   onSelectAction,
   onHoverPoint,
   onHoverAction,
+  toggleSidebar
 }: SidebarProps) {
   return (
     <div className="flex flex-col">
       <div className="flex flex-row">
         <p className="m-2 text-sm">{sidebarMode}</p>
-        <Button variant="ghost" className="ml-auto rounded-none">
+        <Button variant="ghost" className="ml-auto rounded-none" onClick={toggleSidebar}>
           <XIcon />
         </Button>
       </div>

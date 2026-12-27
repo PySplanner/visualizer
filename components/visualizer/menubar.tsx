@@ -54,17 +54,19 @@ type MenubarProps = {
   selectedSplanId: string
   simulationActive: boolean
   sidebarMode: SidebarMode
+  sidebarOpen: boolean
   onSplanSelect: (id: string) => void
   onSplanReorder: (splans: Splan[]) => void
   onSplanDelete: (id: string) => void
   onSplanCreate: () => Splan | null
   setSimulationActive: (active: boolean) => void
   setSidebarMode: (mode: SidebarMode) => void
+  toggleSidebar: () => void
 }
 
-export function Menubar({ splans, selectedSplanId, simulationActive, sidebarMode,
+export function Menubar({ splans, selectedSplanId, simulationActive, sidebarMode, sidebarOpen,
   onSplanSelect, onSplanReorder, onSplanDelete, onSplanCreate, 
-  setSimulationActive, setSidebarMode
+  setSimulationActive, setSidebarMode, toggleSidebar
 }: MenubarProps) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
@@ -116,6 +118,18 @@ export function Menubar({ splans, selectedSplanId, simulationActive, sidebarMode
     }, 10)
   }
 
+  const handleSidebarModeChange = (value: string) => {
+    console.log(sidebarOpen)
+    setSidebarMode(value as SidebarMode)
+    if (value == "") {
+      toggleSidebar()
+      return
+    }
+    if (!sidebarOpen) {
+      toggleSidebar()
+    }
+  }
+
   return (
     <div className="relative flex min-w-0 items-center gap-2 border-b px-2 py-3" ref={wrapRef}>
       <div className="flex shrink-0 items-center gap-2">
@@ -160,7 +174,7 @@ export function Menubar({ splans, selectedSplanId, simulationActive, sidebarMode
 
       <MenubarSeparator />
       
-      <ToggleGroup type="single" variant="outline" spacing={2} value={sidebarMode} onValueChange={(value) => setSidebarMode(value as SidebarMode)}>
+      <ToggleGroup type="single" variant="outline" spacing={2} value={sidebarMode} onValueChange={(value) => handleSidebarModeChange(value)}>
         <MenubarToggleItem value={SidebarMode.Splan}><SplinePointerIcon /></MenubarToggleItem>
         <MenubarToggleItem value={SidebarMode.Code}><CodeIcon /></MenubarToggleItem>
         <MenubarToggleItem value={SidebarMode.Robot}><BotIcon /></MenubarToggleItem>
