@@ -1,4 +1,4 @@
-import { Instrument_Sans } from 'next/font/google';
+import { Instrument_Sans, Zen_Dots } from 'next/font/google';
 import type { Metadata } from 'next'
 import { ThemeProvider } from "next-themes"
 import { SettingsProvider } from '@/hooks/use-settings';
@@ -10,6 +10,9 @@ const instrumentSans = Instrument_Sans({
     subsets: ['latin'],
     variable: '--font-instrument-sans',
 });
+const zenDots = Zen_Dots({
+  weight: '400'
+})
 
 export const metadata: Metadata = {
   title: 'PySplanner - Visualizer',
@@ -20,7 +23,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({children}: Readonly<{children: React.ReactNode}>) {
   return (
-    <html lang="en" suppressHydrationWarning className={instrumentSans.className}>
+    <html lang="en" suppressHydrationWarning className={zenDots.className}>
       <body>
         <ThemeProvider attribute="class" forcedTheme="dark">
           <div className="md:hidden flex flex-col h-screen w-screen background-gradient overflow-hidden overflow-y-auto relative">
