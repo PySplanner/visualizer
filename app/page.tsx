@@ -42,7 +42,7 @@ export default function Visualizer() {
   const [hoveredActionId, setHoveredActionId] = useState("-1")
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const panelGroupRef = useRef<GroupImperativeHandle | null>(null)
-  const sidebarSizeRef = useRef<number | null>(null)
+  const sidebarLayoutRef = useRef<ReturnType<GroupImperativeHandle["getLayout"]> | null>(null)
 
   const toggleSidebar = () => {
     const panelGroup = panelGroupRef.current
@@ -52,11 +52,11 @@ export default function Visualizer() {
     const sidebarSize = layout.sidebar ?? 0
 
     if (sidebarSize > 0) {
-      sidebarSizeRef.current = sidebarSize
+      sidebarLayoutRef.current = { ...layout }
       panelGroup.setLayout({ ...layout, sidebar: 0 })
       setSidebarOpen(false)
-    } else if (sidebarSizeRef.current !== null) {
-      panelGroup.setLayout({ ...layout, sidebar: sidebarSizeRef.current })
+    } else if (sidebarLayoutRef.current !== null) {
+      panelGroup.setLayout(sidebarLayoutRef.current)
       setSidebarOpen(true)
     }
   }
@@ -82,7 +82,7 @@ export default function Visualizer() {
         groupRef={panelGroupRef}
         onLayoutChange={(layout) => {
           const sidebarSize = layout.sidebar ?? 0
-          if (sidebarSize > 0) sidebarSizeRef.current = sidebarSize
+          if (sidebarSize > 0) sidebarLayoutRef.current = { ...layout }
           setSidebarOpen((open) => open !== (sidebarSize > 0) ? sidebarSize > 0 : open)
         }}
       >
