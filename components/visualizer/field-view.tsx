@@ -3,9 +3,13 @@
 import { useEffect, useRef, useState } from "react"
 import { Circle, Group, Image as KonvaImage, Layer, Stage } from "react-konva"
 import type Konva from "konva"
+import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover"
+import { Button } from "@/components/ui/button"
 import { useField } from "@/hooks/use-field"
 import { useSettings } from "@/hooks/use-settings"
 import type { WayPoint, ActionPoint } from "@/types/geometry"
+
+const POINT_CLICK_DELAY_MS = 250
 
 type FieldViewProps = {
     pathPoints: WayPoint[]
@@ -50,7 +54,9 @@ export function FieldView({
     } = useField()
     const [fieldImage, setFieldImage] = useState<HTMLImageElement | null>(null)
     const [stageSize, setStageSize] = useState({ width: 0, height: 0 })
+    const [popoverPointId, setPopoverPointId] = useState<string | null>(null)
     const groupRef = useRef<Konva.Group>(null)
+    const pointClickTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
     const [pointColor, setpointColor] = useState('#ffffff');
 
@@ -86,17 +92,23 @@ export function FieldView({
         return () => observer.disconnect()
     }, [fieldContainerRef])
 
-    const imageScale = fieldImage
-        ? Math.min(
-              stageSize.width / fieldImage.naturalWidth,
-              stageSize.height / fieldImage.naturalHeight,
-          )
-        : 0
+    useEffect(() => {
+        return () => {
+            if (pointClickTimer.current) clearTimeout(pointClickTimer.current)
+        }
+    }, [])
+
+    const imageScale = !fieldImage ? 0 : Math.min(
+          stageSize.width / fieldImage.naturalWidth,
+          stageSize.height / fieldImage.naturalHeight,
+      )
     const imageWidth = fieldImage ? fieldImage.naturalWidth * imageScale : 0
     const imageHeight = fieldImage ? fieldImage.naturalHeight * imageScale : 0
     const imageX = (stageSize.width - imageWidth) / 2
     const imageY = (stageSize.height - imageHeight) / 2
     const scale = imageScale * zoom
+    const groupX = imageX + pan.x + (1 - zoom) * imageWidth / 2
+    const groupY = imageY + pan.y + (1 - zoom) * imageHeight / 2
 
     const addPointAtPointer = (event: Konva.KonvaEventObject<MouseEvent>) => {
         const stage = event.target.getStage()
@@ -110,7 +122,7 @@ export function FieldView({
         setPathPoints([
             ...pathPoints,
             {
-                id: `${Date.now()}`,
+                id: `${crypto.randomUUID()}`,
                 name: `Point ${pathPoints.length + 1}`,
                 x: Number(((point.x / fieldImage.naturalWidth) * settings.fieldWidthCm).toFixed(2)),
                 y: Number(((point.y / fieldImage.naturalHeight) * settings.fieldLengthCm).toFixed(2)),
@@ -119,6 +131,30 @@ export function FieldView({
             },
         ])
     }
+
+    const deletePoint = (id: string) => {
+        setPathPoints(pathPoints.filter((point) => point.id !== id))
+    }
+
+    const handlePointClick = (point: WayPoint, event: Konva.KonvaEventObject<MouseEvent>) => {
+        event.cancelBubble = true
+        onSelectPoint(point.id)
+        setPopoverPointId(null)
+        if (pointClickTimer.current) clearTimeout(pointClickTimer.current)
+        pointClickTimer.current = setTimeout(
+            () => setPopoverPointId(point.id),
+            POINT_CLICK_DELAY_MS,
+        )
+    }
+
+    const handlePointDoubleClick = (point: WayPoint, event: Konva.KonvaEventObject<MouseEvent>) => {
+        event.cancelBubble = true
+        if (pointClickTimer.current) clearTimeout(pointClickTimer.current)
+        setPopoverPointId(null)
+        deletePoint(point.id)
+    }
+
+    const popoverPoint = pathPoints.find((point) => point.id === popoverPointId)
 
     return (
         <div
@@ -136,8 +172,8 @@ export function FieldView({
                         {fieldImage && (
                             <Group
                                 ref={groupRef}
-                                x={imageX + pan.x + (1 - zoom) * imageWidth / 2}
-                                y={imageY + pan.y + (1 - zoom) * imageHeight / 2}
+                                x={groupX}
+                                y={groupY}
                                 scaleX={scale}
                                 scaleY={scale}
                                 onDblClick={addPointAtPointer}
@@ -157,13 +193,8 @@ export function FieldView({
                                         fill={pointColor}
                                         onMouseEnter={() => onHoverPoint(point.id)}
                                         onMouseLeave={() => onHoverPoint("-1")}
-                                        onClick={(event) => {
-                                            event.cancelBubble = true
-                                            onSelectPoint(point.id)
-                                        }}
-                                        onDblClick={(event) => {
-                                            event.cancelBubble = true
-                                        }}
+                                        onClick={(event) => handlePointClick(point, event)}
+                                        onDblClick={(event) => handlePointDoubleClick(point, event)}
                                     />
                                 ))}
                             </Group>
@@ -171,14 +202,48 @@ export function FieldView({
                     </Layer>
                 </Stage>
             )}
+            <Popover
+                open={popoverPoint !== undefined}
+                onOpenChange={(open) => {
+                    if (!open) setPopoverPointId(null)
+                }}
+            >
+                {popoverPoint && fieldImage && (
+                    <div>
+                        <PopoverAnchor
+                            style={{
+                                position: "absolute",
+                                left: groupX + (popoverPoint.x / settings.fieldWidthCm) * imageWidth * zoom,
+                                top: groupY + (popoverPoint.y / settings.fieldLengthCm) * imageHeight * zoom
+                            }}
+                        />
+                        <PopoverContent
+                            side="top"
+                            updatePositionStrategy="always"
+                            onPointerDownOutside={(event) => {
+                                const fieldContainer = fieldContainerRef.current
+                                if (fieldContainer && event.detail.originalEvent
+                                        .composedPath().includes(fieldContainer)
+                                ) {
+                                    event.preventDefault()
+                                }
+                            }}
+                            className="w-auto p-2"
+                        >
+                            
+                        </PopoverContent>
+                    </div>
+                )}
+            </Popover>
             {(zoom !== 1 || pan.x !== 0 || pan.y !== 0) && (
-                <button
+                <Button
                     onMouseDown={(event) => event.stopPropagation()}
                     onClick={resetView}
-                    className="absolute bottom-4 right-4 z-10 bg-background/80 hover:bg-background text-xs px-2.5 py-1.5 rounded border shadow transition-colors cursor-pointer"
+                    variant={"outline"}
+                    className="absolute bottom-4 right-4 z-10"
                 >
                     Reset View ({Math.round(zoom * 100)}%)
-                </button>
+                </Button>
             )}
         </div>
     )
