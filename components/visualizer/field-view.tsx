@@ -1,16 +1,11 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
+import { Circle, Group, Image as KonvaImage, Layer, Stage } from "react-konva"
+import type Konva from "konva"
 import { useField } from "@/hooks/use-field"
 import { useSettings } from "@/hooks/use-settings"
 import type { WayPoint, ActionPoint } from "@/types/geometry"
-
-type ImageRect = {
-    left: number
-    top: number
-    width: number
-    height: number
-}
 
 type FieldViewProps = {
     pathPoints: WayPoint[]
@@ -27,10 +22,20 @@ type FieldViewProps = {
     onHoverAction: (id: string) => void
 }
 
-export function FieldView(
-    { pathPoints, actionPoints, selectedPointId, selectedActionId, hoveredPointId, hoveredActionId, 
-        setPathPoints, setActionPoints, onSelectPoint, onSelectAction, onHoverPoint, onHoverAction }: FieldViewProps
-) {
+export function FieldView({
+    pathPoints,
+    actionPoints,
+    selectedPointId,
+    selectedActionId,
+    hoveredPointId,
+    hoveredActionId,
+    setPathPoints,
+    setActionPoints,
+    onSelectPoint,
+    onSelectAction,
+    onHoverPoint,
+    onHoverAction
+}: FieldViewProps) {
     const { settings, fieldImageSrc } = useSettings()
     const {
         zoom,
@@ -43,154 +48,132 @@ export function FieldView(
         stopDragging,
         resetView,
     } = useField()
-    const imageRef = useRef<HTMLImageElement>(null)
-    const pointerStartRef = useRef<{ x: number; y: number } | null>(null)
-    const didDragRef = useRef(false)
-    const [imageRect, setImageRect] = useState<ImageRect | null>(null)
+    const [fieldImage, setFieldImage] = useState<HTMLImageElement | null>(null)
+    const [stageSize, setStageSize] = useState({ width: 0, height: 0 })
+    const groupRef = useRef<Konva.Group>(null)
 
-    const updateImageRect = useCallback(() => {
-        const image = imageRef.current
+    const [pointColor, setpointColor] = useState('#ffffff');
+
+    useEffect(() => {
+      const styles = getComputedStyle(document.documentElement);
+      const pointHex = styles.getPropertyValue('--secondary').trim();
+      if (pointHex) setpointColor(pointHex);
+    }, []);
+
+    useEffect(() => {
+        const image = new window.Image()
+        image.onload = () => setFieldImage(image)
+        image.onerror = (error) => console.error("Could not load the field image.", error)
+        image.src = fieldImageSrc
+
+        return () => {
+            image.onload = null
+            image.onerror = null
+        }
+    }, [fieldImageSrc])
+
+    useEffect(() => {
         const container = fieldContainerRef.current
-        if (!image || !container) return
-        const rect = image.getBoundingClientRect()
-        const containerRect = container.getBoundingClientRect()
-        setImageRect({
-            left: rect.left - containerRect.left,
-            top: rect.top - containerRect.top,
-            width: rect.width,
-            height: rect.height,
+        if (!container) return
+
+        const observer = new ResizeObserver(([entry]) => {
+            setStageSize({
+                width: entry.contentRect.width,
+                height: entry.contentRect.height,
+            })
         })
+        observer.observe(container)
+        return () => observer.disconnect()
     }, [fieldContainerRef])
 
-    useEffect(() => {
-        const image = imageRef.current
-        if (!image) return
+    const imageScale = fieldImage
+        ? Math.min(
+              stageSize.width / fieldImage.naturalWidth,
+              stageSize.height / fieldImage.naturalHeight,
+          )
+        : 0
+    const imageWidth = fieldImage ? fieldImage.naturalWidth * imageScale : 0
+    const imageHeight = fieldImage ? fieldImage.naturalHeight * imageScale : 0
+    const imageX = (stageSize.width - imageWidth) / 2
+    const imageY = (stageSize.height - imageHeight) / 2
+    const scale = imageScale * zoom
 
-        const observer = new ResizeObserver(updateImageRect)
-        observer.observe(image)
-        window.addEventListener("resize", updateImageRect)
-        updateImageRect()
-        return () => {
-            observer.disconnect()
-            window.removeEventListener("resize", updateImageRect)
-        }
-    }, [updateImageRect])
+    const addPointAtPointer = (event: Konva.KonvaEventObject<MouseEvent>) => {
+        const stage = event.target.getStage()
+        const pointer = stage?.getPointerPosition()
+        const group = groupRef.current
+        if (!pointer || !group || !fieldImage) return
 
-    useEffect(() => {
-        let frameCount = 0
-        let frameId = 0
+        const point = group.getAbsoluteTransform().copy().invert().point(pointer)
+        if (point.x < 0 || point.x > fieldImage.naturalWidth || point.y < 0 || point.y > fieldImage.naturalHeight) return
 
-        const updateDuringTransform = () => {
-            updateImageRect()
-            if (frameCount < 8) {
-                frameCount += 1
-                frameId = window.requestAnimationFrame(updateDuringTransform)
-            }
-        }
-
-        frameId = window.requestAnimationFrame(updateDuringTransform)
-        return () => window.cancelAnimationFrame(frameId)
-    }, [pan, zoom, updateImageRect])
-
-    const getPointFromEvent = (event: React.MouseEvent<HTMLDivElement>) => {
-        const image = imageRef.current
-        if (!image) return null
-
-        const rect = image.getBoundingClientRect()
-        if (
-            event.clientX < rect.left ||
-            event.clientX > rect.right ||
-            event.clientY < rect.top ||
-            event.clientY > rect.bottom
-        ) {
-            return null
-        }
-
-        return {
-            x: ((event.clientX - rect.left) / rect.width) * settings.fieldWidthCm,
-            y: ((event.clientY - rect.top) / rect.height) * settings.fieldLengthCm,
-        }
-    }
-
-    const handlePointMouseMove = (event: React.MouseEvent<HTMLDivElement>) => {
-        handleMouseMove(event)
-        if (pointerStartRef.current) {
-            const movedX = event.clientX - pointerStartRef.current.x
-            const movedY = event.clientY - pointerStartRef.current.y
-            if (Math.hypot(movedX, movedY) > 3) didDragRef.current = true
-        }
-    }
-
-    const handlePointClick = (event: React.MouseEvent<HTMLDivElement>) => {
-        if (didDragRef.current) return
-        const point = getPointFromEvent(event)
-        if (point) {
-            setPathPoints([
-                ...pathPoints,
-                {
-                    id: `${Date.now()}`,
-                    name: `Point ${pathPoints.length + 1}`,
-                    x: Number(point.x.toFixed(2)),
-                    y: Number(point.y.toFixed(2)),
-                    theta: 0,
-                    magnitude: 0,
-                },
-            ])
-        }
-    }
-
-    const pointStyle = (point: { x: number; y: number }) => {
-        if (!imageRect) return undefined
-        return {
-            left: imageRect.left + (point.x / settings.fieldWidthCm) * imageRect.width,
-            top: imageRect.top + (point.y / settings.fieldLengthCm) * imageRect.height,
-        }
+        setPathPoints([
+            ...pathPoints,
+            {
+                id: `${Date.now()}`,
+                name: `Point ${pathPoints.length + 1}`,
+                x: Number(((point.x / fieldImage.naturalWidth) * settings.fieldWidthCm).toFixed(2)),
+                y: Number(((point.y / fieldImage.naturalHeight) * settings.fieldLengthCm).toFixed(2)),
+                theta: 0,
+                magnitude: 0,
+            },
+        ])
     }
 
     return (
         <div
             ref={fieldContainerRef}
             onWheel={handleWheel}
-            onMouseDown={(event) => {
-                pointerStartRef.current = { x: event.clientX, y: event.clientY }
-                didDragRef.current = false
-                handleMouseDown(event)
-            }}
-            onMouseMove={handlePointMouseMove}
+            onMouseDown={handleMouseDown}
+            onMouseMove={handleMouseMove}
             onMouseUp={stopDragging}
-            onMouseLeave={() => {
-                stopDragging()
-            }}
-            onDoubleClick={handlePointClick}
+            onMouseLeave={stopDragging}
             className={`flex flex-1 items-center justify-center overflow-hidden relative select-none ${isDragging ? "cursor-grabbing" : "cursor-grab"}`}
         >
-            <img
-                ref={imageRef}
-                onLoad={updateImageRect}
-                src={fieldImageSrc}
-                alt="FLL Mat"
-                style={{
-                    transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
-                    transition: isDragging ? "none" : "transform 75ms ease-out",
-                }}
-                className="object-contain max-w-full max-h-full origin-center pointer-events-none"
-            />
-            {imageRect && pathPoints.map((point) => (
-                <span
-                    key={point.id}
-                    className={`pointer-events-auto absolute z-20 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full ${(point.id === hoveredPointId ? "bg-secondary-foreground" : "bg-secondary")}`}
-                    style={pointStyle(point)}
-                    title={point.name}
-                    onMouseEnter={() => onHoverPoint(point.id)}
-                    onMouseLeave={() => onHoverPoint("-1")}
-                    onClick={(event) => {
-                        event.stopPropagation()
-                        onSelectPoint(point.id)
-                    }}
-                />
-            ))}
+            {stageSize.width > 0 && stageSize.height > 0 && (
+                <Stage width={stageSize.width} height={stageSize.height}>
+                    <Layer>
+                        {fieldImage && (
+                            <Group
+                                ref={groupRef}
+                                x={imageX + pan.x + (1 - zoom) * imageWidth / 2}
+                                y={imageY + pan.y + (1 - zoom) * imageHeight / 2}
+                                scaleX={scale}
+                                scaleY={scale}
+                                onDblClick={addPointAtPointer}
+                            >
+                                <KonvaImage
+                                    image={fieldImage}
+                                    width={fieldImage.naturalWidth}
+                                    height={fieldImage.naturalHeight}
+                                />
+                                {pathPoints.map((point) => (
+                                    <Circle
+                                        key={point.id}
+                                        name="waypoint"
+                                        x={(point.x / settings.fieldWidthCm) * fieldImage.naturalWidth}
+                                        y={(point.y / settings.fieldLengthCm) * fieldImage.naturalHeight}
+                                        radius={6 / scale}
+                                        fill={pointColor}
+                                        onMouseEnter={() => onHoverPoint(point.id)}
+                                        onMouseLeave={() => onHoverPoint("-1")}
+                                        onClick={(event) => {
+                                            event.cancelBubble = true
+                                            onSelectPoint(point.id)
+                                        }}
+                                        onDblClick={(event) => {
+                                            event.cancelBubble = true
+                                        }}
+                                    />
+                                ))}
+                            </Group>
+                        )}
+                    </Layer>
+                </Stage>
+            )}
             {(zoom !== 1 || pan.x !== 0 || pan.y !== 0) && (
                 <button
+                    onMouseDown={(event) => event.stopPropagation()}
                     onClick={resetView}
                     className="absolute bottom-4 right-4 z-10 bg-background/80 hover:bg-background text-xs px-2.5 py-1.5 rounded border shadow transition-colors cursor-pointer"
                 >
