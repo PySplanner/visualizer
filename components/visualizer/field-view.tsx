@@ -5,13 +5,11 @@ import { Circle, Group, Image as KonvaImage, Layer, Stage } from "react-konva"
 import type Konva from "konva"
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover"
 import { Button } from "@/components/ui/button"
-import { Field, FieldDescription, FieldGroup, FieldLabel, } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
-
 import { useField } from "@/hooks/use-field"
 import { useSettings } from "@/hooks/use-settings"
 import type { WayPoint, ActionPoint } from "@/types/geometry"
-import { TrashIcon, TangentIcon, XIcon } from "lucide-react"
+import { TrashIcon, TangentIcon, XIcon, MoveIcon, ArrowLeftIcon, ArrowRightIcon
+} from "lucide-react"
 
 const POINT_CLICK_DELAY_MS = 250
 
@@ -236,7 +234,12 @@ export function FieldView({
                         >
                             <div className="flex flex-row items-center">
                               <p className="text-sm">{popoverPoint.name}</p>
-                              <Button variant="ghost" className="ml-auto" onClick={() => setPopoverPointId(null)}>
+                              <Button 
+                                variant="ghost"
+                                size="xs"
+                                className="ml-auto"
+                                onClick={() => setPopoverPointId(null)}
+                              >
                                 <XIcon />
                               </Button>
                             </div>
@@ -246,35 +249,38 @@ export function FieldView({
                                 size="sm"
                                 className="flex-1"
                               >
+                                <ArrowLeftIcon />+
+                              </Button>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="flex-1"
+                              >
+                                <MoveIcon />
+                              </Button>
+                              <Button 
+                                variant="outline"
+                                size="sm" 
+                                className="flex-1"
+                              >
                                 <TangentIcon />
                               </Button>
                               <Button 
                                 variant="destructive"
                                 size="sm" 
-                                className="flex-1"
+                                className="flex-1 border-border"
                                 onClick={() => deletePoint(popoverPoint.id)}
                               >
                                 <TrashIcon />
                               </Button>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="flex-1"
+                              >
+                                +<ArrowRightIcon />
+                              </Button>
                             </div>
-                            <FieldGroup className="grid grid-cols-2 gap-2">
-                              <Field className="gap-1">
-                                <FieldLabel htmlFor="x-input" className="text-xs">X</FieldLabel>
-                                <Input id="x-input" placeholder="0.0" />
-                              </Field>
-                              <Field className="gap-1">
-                                <FieldLabel htmlFor="y-input" className="text-xs">Y</FieldLabel>
-                                <Input id="y-input" placeholder="0.0" />
-                              </Field>
-                              <Field className="gap-1">
-                                <FieldLabel htmlFor="theta-input" className="text-xs">Theta</FieldLabel>
-                                <Input id="theta-input" placeholder="0.0" />
-                              </Field>
-                              <Field className="gap-1">
-                                <FieldLabel htmlFor="magnitude-input" className="text-xs">Magnitude</FieldLabel>
-                                <Input id="magnitude-input" placeholder="0.0" />
-                              </Field>
-                            </FieldGroup>
                         </PopoverContent>
                     </div>
                 )}
