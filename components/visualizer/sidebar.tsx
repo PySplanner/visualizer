@@ -46,8 +46,8 @@ export function Sidebar({
   toggleSidebar
 }: SidebarProps) {
   return (
-    <div className="flex flex-col">
-      <div className="flex flex-row">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden">
+      <div className="flex shrink-0 flex-row">
         <p className="m-2 text-sm">{sidebarMode}</p>
         <Button variant="ghost" className="ml-auto rounded-none" onClick={toggleSidebar}>
           <XIcon />
