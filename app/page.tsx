@@ -93,6 +93,7 @@ export default function Visualizer() {
             selectedSplan={selectedSplan}
             selectedPathPointId={selectedPointId}
             selectedActionPointId={selectedActionId}
+            setSidebarMode={setSidebarMode}
             setPathPoints={setPathPoints}
             setActionPoints={setActionPoints}
             setConstants={setConstants}

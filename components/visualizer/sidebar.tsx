@@ -13,6 +13,7 @@ type SidebarProps = {
   selectedSplan?: Splan
   selectedPathPointId: string
   selectedActionPointId: string
+  setSidebarMode: (mode: SidebarMode) => void
   setPathPoints: (points: WayPoint[]) => void
   setActionPoints: (points: ActionPoint[]) => void
   setConstants: (constants: SplanConstant[]) => void
@@ -34,6 +35,7 @@ export function Sidebar({
   selectedSplan,
   selectedPathPointId,
   selectedActionPointId,
+  setSidebarMode,
   setPathPoints,
   setActionPoints,
   setConstants,
@@ -67,7 +69,9 @@ export function Sidebar({
         />
       }
       {sidebarMode === SidebarMode.Code &&
-        <CodeSidebar />
+        <CodeSidebar
+          setSidebarMode={setSidebarMode}
+        />
       }
       {sidebarMode === SidebarMode.Robot &&
         <RobotSidebar />
