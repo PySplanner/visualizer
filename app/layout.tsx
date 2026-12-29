@@ -1,15 +1,12 @@
-import { Instrument_Sans, Zen_Dots } from 'next/font/google';
+import { Zen_Dots } from 'next/font/google';
 import type { Metadata } from 'next'
 import { ThemeProvider } from "next-themes"
 import { SettingsProvider } from '@/hooks/use-settings';
+import { TooltipProvider } from "@/components/ui/tooltip"
 import { Toaster } from "@/components/ui/sonner"
 import ScreenTooSmall from "@/app/screen-too-small"
 import "./globals.css"
 
-const instrumentSans = Instrument_Sans({
-    subsets: ['latin'],
-    variable: '--font-instrument-sans',
-});
 const zenDots = Zen_Dots({
   weight: '400'
 })
@@ -31,7 +28,9 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
           </div>
           <div className="hidden md:flex flex-col h-screen w-screen bg-background overflow-hidden overflow-y-auto relative">
             <SettingsProvider>
-              {children}
+              <TooltipProvider>
+                {children}
+              </TooltipProvider>
             </SettingsProvider>
           </div>
           <Toaster richColors position="bottom-right" />

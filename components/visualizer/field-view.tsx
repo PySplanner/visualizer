@@ -5,6 +5,7 @@ import { Circle, Group, Image as KonvaImage, Layer, Stage } from "react-konva"
 import type Konva from "konva"
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover"
 import { Button } from "@/components/ui/button"
+import { TooltipButton } from "@/components/ui/tooltip-button"
 import { useField } from "@/hooks/use-field"
 import { useSettings } from "@/hooks/use-settings"
 import type { WayPoint, ActionPoint } from "@/types/geometry"
@@ -234,52 +235,58 @@ export function FieldView({
                         >
                             <div className="flex flex-row items-center">
                               <p className="text-sm">{popoverPoint.name}</p>
-                              <Button 
+                              <TooltipButton
+                                tooltip="Close point details"
                                 variant="ghost"
                                 size="xs"
                                 className="ml-auto"
                                 onClick={() => setPopoverPointId(null)}
                               >
                                 <XIcon />
-                              </Button>
+                              </TooltipButton>
                             </div>
                             <div className="flex flex-row gap-2">
-                              <Button
+                              <TooltipButton
+                                tooltip="Insert point before"
                                 variant="outline"
                                 size="sm"
                                 className="flex-1"
                               >
                                 <ArrowLeftIcon />+
-                              </Button>
-                              <Button
+                              </TooltipButton>
+                              <TooltipButton
+                                tooltip="Move point"
                                 variant="outline"
                                 size="sm"
                                 className="flex-1"
                               >
                                 <MoveIcon />
-                              </Button>
-                              <Button 
+                              </TooltipButton>
+                              <TooltipButton
+                                tooltip="Edit tangent"
                                 variant="outline"
                                 size="sm" 
                                 className="flex-1"
                               >
                                 <TangentIcon />
-                              </Button>
-                              <Button 
+                              </TooltipButton>
+                              <TooltipButton
+                                tooltip="Delete point"
                                 variant="destructive"
                                 size="sm" 
                                 className="flex-1 border-border"
                                 onClick={() => deletePoint(popoverPoint.id)}
                               >
                                 <TrashIcon />
-                              </Button>
-                              <Button
+                              </TooltipButton>
+                              <TooltipButton
+                                tooltip="Insert point after"
                                 variant="outline"
                                 size="sm"
                                 className="flex-1"
                               >
                                 +<ArrowRightIcon />
-                              </Button>
+                              </TooltipButton>
                             </div>
                         </PopoverContent>
                     </div>

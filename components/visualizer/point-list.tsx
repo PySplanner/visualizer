@@ -2,7 +2,7 @@
 
 import { ArrowRightIcon, GripVerticalIcon } from "lucide-react"
 import { ReactSortable } from "react-sortablejs"
-import { Button } from "@/components/ui/button"
+import { TooltipButton } from "@/components/ui/tooltip-button"
 import type { ActionPoint, WayPoint } from "../../types/geometry"
 import { fromCm, type DistUnit } from "@/types/units"
 
@@ -26,7 +26,8 @@ export function PointList<T extends WayPoint | ActionPoint>({
             {items.map((point) => (
                 <li key={point.id} className="flex flex-row items-center mb-2 last:mb-0">
                     <GripVerticalIcon className="handle mr-2 text-muted-foreground cursor-grab active:cursor-grabbing" />
-                    <Button
+                    <TooltipButton
+                        tooltip={`Select ${point.name}`}
                         variant="outline"
                         size="lg"
                         className={`flex flex-1 justify-start ${hoveredId === point.id ? "text-primary bg-card/80" : ""}`}
@@ -43,7 +44,7 @@ export function PointList<T extends WayPoint | ActionPoint>({
                             <span className="ml-1 text-muted-foreground">{(point as ActionPoint).t}</span>
                         )}
                         <ArrowRightIcon className="ml-auto" />
-                    </Button>
+                    </TooltipButton>
                 </li>
             ))}
         </ReactSortable>

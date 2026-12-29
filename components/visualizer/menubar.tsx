@@ -1,13 +1,14 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { Button } from "@/components/ui/button"
+import { TooltipButton } from "@/components/ui/tooltip-button"
 import { Separator } from "@/components/ui/separator"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuSeparator, DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import {
   ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon, GripVerticalIcon, BotIcon,
   PlusIcon, XIcon, SettingsIcon, DownloadIcon, UploadIcon, BoxesLinkedIcon,
@@ -25,10 +26,10 @@ export function MenubarSeparator(props: React.ComponentProps<typeof Separator>) 
   )
 }
 
-type MenubarButtonProps = React.ComponentProps<typeof Button>
+type MenubarButtonProps = React.ComponentProps<typeof TooltipButton>
 export function MenubarButton({ className, ...props }: MenubarButtonProps) {
   return (
-    <Button
+    <TooltipButton
       className={cn(
         "flex size-9 items-center justify-center rounded-lg hover:border-primary",
         props.variant === "default" ? "text-black" : "", className
@@ -38,14 +39,20 @@ export function MenubarButton({ className, ...props }: MenubarButtonProps) {
   )
 }
 
-type MenubarToggleItemProps = React.ComponentProps<typeof ToggleGroupItem>
-function MenubarToggleItem({ className, ...props }: MenubarToggleItemProps
-) {
+type MenubarToggleItemProps = React.ComponentProps<typeof ToggleGroupItem> & {
+  tooltip: string
+}
+function MenubarToggleItem({ tooltip, className, ...props }: MenubarToggleItemProps) {
   return (
-    <ToggleGroupItem
-      className={cn("bg-card data-[state=on]:bg-primary data-[state=on]:text-black transition-all", className)}
-      {...props}
-    />
+    <Tooltip delayDuration={250}>
+      <TooltipTrigger asChild>
+        <ToggleGroupItem
+          className={cn("bg-card aria-checked:bg-primary aria-checked:text-black transition-all", className)}
+          {...props}
+        />
+      </TooltipTrigger>
+      <TooltipContent className="bg-card border text-white">{tooltip}</TooltipContent>
+    </Tooltip>
   )
 }
 
@@ -138,53 +145,54 @@ export function Menubar({ splans, selectedSplanId, simulationActive, sidebarMode
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button
+          <TooltipButton
+            tooltip="Project actions"
             className="flex h-9 items-center justify-center rounded-lg text-foreground"
             variant="ghost"
           >
             <FolderIcon /><ChevronDownIcon className="ml-1 h-3.5 w-3.5" />
-          </Button>
+          </TooltipButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent className="min-w-36">
-          <DropdownMenuItem>
+          <DropdownMenuItem className="text-xs">
             <CirclePlusIcon />New Project
           </DropdownMenuItem>
-          <DropdownMenuItem>
+          <DropdownMenuItem className="text-xs">
             <UploadIcon />Import
           </DropdownMenuItem>
-          <DropdownMenuItem>
+          <DropdownMenuItem className="text-xs">
             <DownloadIcon />Export
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={() => setSettingsOpen(true)}>
+          <DropdownMenuItem className="text-xs" onSelect={() => setSettingsOpen(true)}>
             <SettingsIcon />Options
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <MenubarButton variant="outline">
+      <MenubarButton tooltip="Undo" variant="outline">
         <Undo2Icon />
       </MenubarButton>
-      <MenubarButton variant="outline">
+      <MenubarButton tooltip="Redo" variant="outline">
         <Redo2Icon />
       </MenubarButton>
-      <MenubarButton onClick={() => setSimulationActive(!simulationActive)} variant={simulationActive ? "default" : "outline"}>
+      <MenubarButton tooltip={simulationActive ? "Exit simulation mode" : "Enter simulation mode"} onClick={() => setSimulationActive(!simulationActive)} variant={simulationActive ? "default" : "outline"}>
         <BoxesLinkedIcon />
       </MenubarButton>
 
       <MenubarSeparator />
       
       <ToggleGroup type="single" variant="outline" spacing={2} value={sidebarMode} onValueChange={(value) => handleSidebarModeChange(value)}>
-        <MenubarToggleItem value={SidebarMode.Splan}><SplinePointerIcon /></MenubarToggleItem>
-        <MenubarToggleItem value={SidebarMode.Code}><CodeIcon /></MenubarToggleItem>
-        <MenubarToggleItem value={SidebarMode.Robot}><BotIcon /></MenubarToggleItem>
+        <MenubarToggleItem tooltip={"Splan mode"} value={SidebarMode.Splan}><SplinePointerIcon /></MenubarToggleItem>
+        <MenubarToggleItem tooltip={"Code mode"} value={SidebarMode.Code}><CodeIcon /></MenubarToggleItem>
+        <MenubarToggleItem tooltip={"Robot mode"} value={SidebarMode.Robot}><BotIcon /></MenubarToggleItem>
       </ToggleGroup>
 
       <MenubarSeparator />
 
       <div className="relative min-w-0 flex-1">
         <div className={`pointer-events-none absolute bottom-0 left-0 top-0 z-10 w-14 bg-linear-to-r from-background to-transparent transition-opacity duration-200 ${showLeft ? "opacity-100" : "opacity-0"}`}></div>
-        <MenubarButton onClick={() => trackRef.current?.scrollBy({ left: -160, behavior: "smooth" })} className={`absolute left-0.5 top-1/2 z-20 -translate-y-1/2 active:-translate-y-1/2 bg-transparent text-primary border-transparent hover:cursor-pointer ${showLeft ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"}`}>
+        <MenubarButton tooltip="Scroll plans left" onClick={() => trackRef.current?.scrollBy({ left: -160, behavior: "smooth" })} className={`absolute left-0.5 top-1/2 z-20 -translate-y-1/2 active:-translate-y-1/2 bg-transparent text-primary border-transparent hover:cursor-pointer ${showLeft ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"}`}>
           <ChevronLeftIcon />
         </MenubarButton>
 
@@ -201,11 +209,11 @@ export function Menubar({ splans, selectedSplanId, simulationActive, sidebarMode
         </div>
 
         <div className={`pointer-events-none absolute bottom-0 right-0 top-0 z-10 w-14 bg-linear-to-l from-background to-transparent transition-opacity duration-200 ${showRight ? "opacity-100" : "opacity-0"}`}></div>
-        <MenubarButton onClick={() => trackRef.current?.scrollBy({ left: 160, behavior: "smooth" })} className={`absolute right-0.5 top-1/2 z-20 -translate-y-1/2 active:-translate-y-1/2 border-transparent bg-transparent text-primary hover:cursor-pointer ${showRight ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"}`}>
+        <MenubarButton tooltip="Scroll plans right" onClick={() => trackRef.current?.scrollBy({ left: 160, behavior: "smooth" })} className={`absolute right-0.5 top-1/2 z-20 -translate-y-1/2 active:-translate-y-1/2 border-transparent bg-transparent text-primary hover:cursor-pointer ${showRight ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"}`}>
           <ChevronRightIcon />
         </MenubarButton>
       </div>
-      <MenubarButton variant="default" onClick={createSplan}><PlusIcon /></MenubarButton>
+      <MenubarButton tooltip="Create splan" variant="default" onClick={createSplan}><PlusIcon /></MenubarButton>
 
       <MenubarSeparator />
 
@@ -213,7 +221,7 @@ export function Menubar({ splans, selectedSplanId, simulationActive, sidebarMode
         open={settingsOpen}
         onOpenChange={setSettingsOpen}
         trigger={
-          <MenubarButton variant="outline">
+          <MenubarButton tooltip="Settings" variant="outline">
             <SettingsIcon />
           </MenubarButton>
         }

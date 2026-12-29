@@ -23,19 +23,19 @@ export default function SimulatorController({
     <div 
       className={`relative min-w-0 items-center gap-2 border-t px-2 py-3 ${simulationActive ? 'flex' : 'hidden'}`}
     >
-      <MenubarButton onClick={() => setIsPlaying(!isPlaying)} variant={isPlaying ? "default" : "outline"}>
+      <MenubarButton tooltip={isPlaying ? "Pause simulation" : "Play simulation"} onClick={() => setIsPlaying(!isPlaying)} variant={isPlaying ? "default" : "outline"}>
         {isPlaying ? <PauseIcon /> : <PlayIcon />}
       </MenubarButton>
-      <MenubarButton onClick={() => (setPlaybackPosition(0), setIsPlaying(false))} variant="outline">
+      <MenubarButton tooltip="Stop simulation" onClick={() => (setPlaybackPosition(0), setIsPlaying(false))} variant="outline">
         <SquareIcon />
       </MenubarButton>
-      <MenubarButton onClick={() => handlePlaybackSpeedChange()} variant="outline">
+      <MenubarButton tooltip={`Playback speed: ${playbackSpeed}x`} onClick={() => handlePlaybackSpeedChange()} variant="outline" className="text-xs">
         {playbackSpeed}x
       </MenubarButton>
 
       <MenubarSeparator />
 
-      <MenubarButton onClick={() => addToPlaybackPosition(-2)} variant="outline">
+      <MenubarButton tooltip="Rewind 2 seconds" onClick={() => addToPlaybackPosition(-2)} variant="outline">
         <RewindIcon />
       </MenubarButton>
       <Slider 
@@ -44,7 +44,7 @@ export default function SimulatorController({
         onValueChange={(value) => setPlaybackPosition(value[0])} 
         className="flex-1" 
       />
-      <MenubarButton onClick={() => addToPlaybackPosition(2)} variant="outline">
+      <MenubarButton tooltip="Forward 2 seconds" onClick={() => addToPlaybackPosition(2)} variant="outline">
         <FastForwardIcon />
       </MenubarButton>
     </div>

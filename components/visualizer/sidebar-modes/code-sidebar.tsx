@@ -2,7 +2,7 @@
 
 import { useHighlightedCode } from "@/hooks/use-highlighted-code"
 import { SidebarMode } from "@/components/visualizer/sidebar"
-import { Button } from "@/components/ui/button"
+import { TooltipButton } from "@/components/ui/tooltip-button"
 import { CodeBlock, CodeBlockContent, CodeBlockLine } from "@/components/ui/code-block"
 import { CopyIcon, DownloadIcon, SendIcon } from "lucide-react"
 
@@ -46,24 +46,27 @@ export function CodeSidebar({ setSidebarMode }: CodeSiebarProps) {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4 p-4">
       <div className="flex shrink-0 flex-row gap-4">
-        <Button 
+        <TooltipButton
+          tooltip="Copy code"
           variant="outline"
           className="flex-1"
         >
           <CopyIcon />
-        </Button>
-        <Button 
+        </TooltipButton>
+        <TooltipButton
+          tooltip="Download code"
           variant="outline"
           className="flex-1"
         >
           <DownloadIcon />
-        </Button>
-        <Button 
+        </TooltipButton>
+        <TooltipButton
+          tooltip="Send code to robot"
           className="flex-1" 
           onClick={() => (setSidebarMode(SidebarMode.Robot))}
         >
           <SendIcon />
-        </Button>
+        </TooltipButton>
       </div>
       <CodeBlock className="min-h-0 flex-1 rounded-md">
         <CodeBlockContent lineNumbers className="min-h-0 flex-1 p-2 scroll-fade-none">
