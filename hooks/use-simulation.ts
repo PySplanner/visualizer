@@ -43,7 +43,6 @@ export function useSimulation() {
     playbackPosition,
     setSimulationActive,
     setIsPlaying,
-    setPlaybackSpeed,
     setPlaybackPosition,
     handlePlaybackSpeedChange,
     addToPlaybackPosition

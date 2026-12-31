@@ -30,7 +30,6 @@ export default function Visualizer() {
     playbackPosition,
     setSimulationActive,
     setIsPlaying,
-    setPlaybackSpeed,
     setPlaybackPosition,
     handlePlaybackSpeedChange,
     addToPlaybackPosition
